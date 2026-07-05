@@ -1,0 +1,169 @@
+{
+  "description": "Known vulnerable code patterns for .NET and Java that indicate security weaknesses in thick client applications.",
+  "dotnet": {
+    "description": "Vulnerable .NET patterns commonly found in decompiled thick clients",
+    "patterns": [
+      {
+        "name": "BinaryFormatter Deserialization",
+        "pattern": "BinaryFormatter",
+        "severity": "critical",
+        "remediation": "Replace BinaryFormatter with safer alternatives like JsonSerializer or Protobuf."
+      },
+      {
+        "name": "SoapFormatter Deserialization",
+        "pattern": "SoapFormatter",
+        "severity": "critical",
+        "remediation": "Avoid SoapFormatter. Use safer serialization libraries."
+      },
+      {
+        "name": "NetDataContractSerializer",
+        "pattern": "NetDataContractSerializer",
+        "severity": "critical",
+        "remediation": "Replace with DataContractSerializer using a known type list."
+      },
+      {
+        "name": "JavaScriptSerializer with SimpleTypeResolver",
+        "pattern": "SimpleTypeResolver",
+        "severity": "high",
+        "remediation": "Avoid SimpleTypeResolver in JavaScriptSerializer."
+      },
+      {
+        "name": "Process.Start (arbitrary execution)",
+        "pattern": "Process\\.Start",
+        "severity": "medium",
+        "remediation": "Validate all arguments passed to Process.Start. Avoid accepting user input."
+      },
+      {
+        "name": "DllImport / P/Invoke",
+        "pattern": "DllImport",
+        "severity": "low",
+        "remediation": "Verify the DLL being imported is from a secure, trusted location."
+      },
+      {
+        "name": "Reflection (dynamic invocation)",
+        "pattern": "(InvokeMember|GetMethod|GetProperty|Type\\.GetType)",
+        "severity": "medium",
+        "remediation": "Restrict reflection usage. Avoid user-controlled type names in GetType."
+      },
+      {
+        "name": "ServiceController (service manipulation)",
+        "pattern": "ServiceController",
+        "severity": "medium",
+        "remediation": "Check permissions before using ServiceController."
+      },
+      {
+        "name": "Registry modifications",
+        "pattern": "Registry\\.(SetValue|CreateSubKey)",
+        "severity": "medium",
+        "remediation": "Restrict registry write access. Validate all inputs to registry APIs."
+      },
+      {
+        "name": "Hardcoded connection strings (SqlConnection)",
+        "pattern": "SqlConnection",
+        "severity": "medium",
+        "remediation": "Store connection strings in encrypted configuration sections."
+      },
+      {
+        "name": "WebClient / HttpWebRequest",
+        "pattern": "(WebClient|HttpWebRequest|HttpClient)",
+        "severity": "low",
+        "remediation": "Verify TLS certificate validation is enabled. Don't use ServicePointManager.ServerCertificateValidationCallback = delegate { return true; }."
+      },
+      {
+        "name": "File.WriteAllBytes (dropper behavior)",
+        "pattern": "File\\.WriteAllBytes",
+        "severity": "medium",
+        "remediation": "Audit write destinations. Prevent writing to startup / system folders."
+      },
+      {
+        "name": "Assembly.Load (byte array)",
+        "pattern": "Assembly\\.Load",
+        "severity": "high",
+        "remediation": "Avoid loading assemblies from untrusted byte arrays. Verify assembly origin."
+      },
+      {
+        "name": "AppDomain.AssemblyResolve",
+        "pattern": "AssemblyResolve",
+        "severity": "high",
+        "remediation": "Ensure the resolved assembly path is controlled and validated."
+      }
+    ]
+  },
+  "java": {
+    "description": "Vulnerable Java patterns commonly found in decompiled thick clients",
+    "patterns": [
+      {
+        "name": "Java ObjectInputStream (deserialization)",
+        "pattern": "ObjectInputStream",
+        "severity": "critical",
+        "remediation": "Use a safe deserialization filter (JEP 290) or avoid ObjectInputStream entirely."
+      },
+      {
+        "name": "Runtime.exec (command injection)",
+        "pattern": "Runtime\\.(exec|getRuntime)",
+        "severity": "critical",
+        "remediation": "Avoid passing user input directly to Runtime.exec. Use a ProcessBuilder with a safe argument list."
+      },
+      {
+        "name": "ProcessBuilder (command injection)",
+        "pattern": "ProcessBuilder",
+        "severity": "high",
+        "remediation": "Use the list-argument overload, not the string-argument overload of ProcessBuilder."
+      },
+      {
+        "name": "JNDI Lookup (Log4Shell pattern)",
+        "pattern": "InitialContext\\.lookup|Context\\.lookup",
+        "severity": "critical",
+        "remediation": "Validate and restrict JNDI lookup strings. Patch Log4j if used."
+      },
+      {
+        "name": "Reflection (setAccessible)",
+        "pattern": "setAccessible",
+        "severity": "medium",
+        "remediation": "Avoid using setAccessible(true) which bypasses Java access controls."
+      },
+      {
+        "name": "JNI / Native invocation",
+        "pattern": "native\\s+.*\\{|System\\.loadLibrary|System\\.load",
+        "severity": "medium",
+        "remediation": "Ensure native libraries are from a trusted source."
+      },
+      {
+        "name": "File I/O (sensitive paths)",
+        "pattern": "(new\\s+File|FileOutputStream|FileInputStream)",
+        "severity": "low",
+        "remediation": "Validate all file paths. Avoid writing to user-profile or temp directories without sanitization."
+      },
+      {
+        "name": "Preferences API (registry storage)",
+        "pattern": "java\\.util\\.prefs\\.(Preferences|WindowsPreferences)",
+        "severity": "medium",
+        "remediation": "Avoid storing secrets in Preferences. It stores data in cleartext in the registry on Windows."
+      },
+      {
+        "name": "URLClassLoader (dynamic loading)",
+        "pattern": "URLClassLoader",
+        "severity": "high",
+        "remediation": "Restrict which URLs the classloader can access."
+      },
+      {
+        "name": "Unvalidated SSL (TrustAllCertificates)",
+        "pattern": "(TrustAllCertificates|TrustManager|X509TrustManager)",
+        "severity": "critical",
+        "remediation": "Never implement a TrustManager that accepts all certificates."
+      },
+      {
+        "name": "KeyStore loading with hardcoded password",
+        "pattern": "KeyStore\\.(load|getInstance)",
+        "severity": "high",
+        "remediation": "Do not hardcode keystore passwords."
+      },
+      {
+        "name": "Cipher with weak algorithm",
+        "pattern": "(DES|RC2|RC4|MD2|MD4)",
+        "severity": "high",
+        "remediation": "Use strong algorithms like AES-256 or ChaCha20."
+      }
+    ]
+  }
+}
